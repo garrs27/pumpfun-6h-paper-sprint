@@ -22,7 +22,7 @@ node cli/makefun.mjs grade-local --kit . --bot /path/to/pumpfun-6h-paper-sprint 
 
 Two modules, both pure functions of the batch stream — no clock, no randomness, no I/O:
 
-- **Washout-bounce** (`wash*` in `strategy.ts`): tracks each mint's all-time peak price. When a coin holding 25+ SOL of real reserves has fallen 60% or more from its peak and prints two consecutive upticks with the last trade a buy and at least 3 buys in the last 6 trades, it buys 0.20 SOL. Exits at +30% or -8% against cost, or after 300 slots.
+- **Washout-bounce** (`wash*` in `strategy.ts`): tracks each mint's all-time peak price. When a coin holding 25+ SOL of real reserves has fallen 65% or more from its peak and prints two consecutive upticks with the last trade a buy and at least 3 buys in the last 6 trades, it buys 0.20 SOL. Exits at +50% or -6% against cost, or after 300 slots.
 - **Launch sniper** (`snipe*`): in a launch's create batch only, buys 0.05 SOL when at least 2 (and at most 3) distinct outside buyers are already in, the creator bought 0.05–1.0 SOL of their own coin, and the creator has not sold. Exits at +25% or -5%, after 8 slots, or the moment the creator sells.
 
 ---

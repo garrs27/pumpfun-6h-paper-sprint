@@ -5,7 +5,7 @@
 // real liquidity (25+ SOL sitting in its curve) that has washed out 60% or more
 // from its all-time peak and is now being bought back — two consecutive upticks,
 // the last trade a buy, buyers still outnumbering sellers in the recent flow —
-// gets a 0.20 SOL probe, exited at +30% or -8% or after 300 slots. Deep washouts
+// gets a 0.20 SOL probe, exited at +50% or -6% or after 300 slots. Deep washouts
 // on liquid coins bounce; shallow dips and thin coins do not, so the bot does
 // not trade them. (2) LAUNCH SNIPER (breadth): a brand-new launch gets a small
 // 0.05 SOL ticket only when the tape already shows a real crowd — at least 2
@@ -73,18 +73,23 @@ export interface Params {
 }
 
 // Parameters sit in the middle of the broadly profitable regions found on the
-// dev window, not at any single best point: washout dd 55–65% / TP 25–35% /
-// SL 6–10% all clear fees on liquid coins, and the sniper's creator-buy window
-// (0.05–1 SOL) is what separates live launches from dead ones.
+// dev window, not at any single best point. Revision 1 (after the first grade:
+// dev +0.095 SOL but the whole gain sat in one coin and all 20 stress copies
+// lost): washout take-profit 30% -> 50%, because the bounces that pay run far
+// past +30% and cutting them there leaves the fee bleed uncovered; washout
+// depth 60% -> 65%, because the 55–65% band is positive in both halves of the
+// window while 70% collapses (too few coins qualify); stop 8% -> 6% to cut
+// the dead bounces earlier. The sniper's creator-buy window (0.05–1 SOL) is
+// what separates live launches from dead ones.
 export const DEFAULT_PARAMS: Params = {
-  washDdMin: 0.6,
+  washDdMin: 0.65,
   washMinRealSol: 25_000_000_000n,
   washFlowTrades: 6,
   washMinBuys: 3,
   washMinNetFlow: 0n,
   washStake: 200_000_000n,
-  washTakeProfit: 0.3,
-  washStopLoss: 0.08,
+  washTakeProfit: 0.5,
+  washStopLoss: 0.06,
   washMaxHoldSlots: 300,
   washCooldownSlots: 300,
   snipeMaxAge: 0,
@@ -174,6 +179,20 @@ function liquidationValue(mark: Mark | undefined, tokens: bigint): bigint {
 }
 
 export function createStrategy(p: Params = DEFAULT_PARAMS) {
+  // Normalize: a caller may pass plain numbers for the lamport params (JSON has no bigint).
+  const n = (v: bigint | number): bigint => (typeof v === 'bigint' ? v : BigInt(v));
+  p = {
+    ...p,
+    washMinRealSol: n(p.washMinRealSol),
+    washMinNetFlow: n(p.washMinNetFlow),
+    washStake: n(p.washStake),
+    snipeStake: n(p.snipeStake),
+    snipeMinRealSol: n(p.snipeMinRealSol),
+    snipeMaxRealSol: n(p.snipeMaxRealSol),
+    snipeMinDevBuy: n(p.snipeMinDevBuy),
+    snipeMaxDevBuy: n(p.snipeMaxDevBuy),
+    minBuy: n(p.minBuy),
+  };
   const books = new Map<Pubkey, Book>();
   const book = (mint: Pubkey): Book => {
     let b = books.get(mint);
